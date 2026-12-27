@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NiagaPilot AI
 
-## Getting Started
+Autonomous Retail POS, Tax Compliance & Smart Logistics Orchestrator built for Tech League 2026.
 
-First, run the development server:
+## 1. Project Header
+- **Project Name:** NiagaPilot AI
+- **Category:** Software Development (Tech League 2026)
+- **Theme:** Agentic Era: Human-AI Collaboration in the Digital Economy
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 2. Key Features
+- **POS & Inventory Management:** Record sales, CSV import, real-time stock deduction.
+- **Agentic Restocking:** Automated reorder calculations, vendor comparison, and delivery selection.
+- **Human-in-the-Loop Approvals:** Secure server-side gates preventing unauthorized purchases or double-sending.
+- **Tax Compliance (PPh Final UMKM):** Automated turnover tracking and simulation e-Billing generation.
+- **Simulated External APIs:** Mock endpoints for vendors, couriers, and billing.
+
+## 3. Tech Stack
+- **Frontend / Backend:** Next.js (App Router) + TypeScript, Tailwind CSS
+- **Database / Auth:** Supabase (PostgreSQL) with Row Level Security (RLS)
+- **Deployment:** Vercel
+
+## 4. System Prerequisites
+- Node.js 18+ installed
+- Supabase account & project
+
+## 5. Environment Variables
+Copy `.env.example` to `.env.local` and configure:
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+SUPABASE_SECRET_KEY=your-secret-key
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 6. Getting Started
+1. Clone the repository & install dependencies:
+   ```bash
+   npm install
+   ```
+2. Run database migration on Supabase:
+   ```bash
+   npx supabase db push
+   ```
+3. Run database seed:
+   ```bash
+   npx tsx supabase/seed.ts
+   ```
+4. Start development server:
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 7. Usage Example
+- **Record Sale (POS):** `POST /api/sales` with `branch_id` and `items`.
+- **Receive Goods:** `POST /api/purchase-orders/[id]/receive` to increment stock safely.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 8. Demo Credentials
+- **Owner Account:** demo-owner@niagapilot.ai / demo12345
+- **Cashier Account:** demo-cashier@niagapilot.ai / demo12345
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 9. License & Acknowledgments
+Built by Team NiagaPilot for Tech League 2026. Powered by Next.js, Supabase, and Gemini.
