@@ -1,17 +1,24 @@
-import { createClient } from '@/utils/supabase/server'
-import { cookies } from 'next/headers'
+'use client';
 
-export default async function Page() {
-  const cookieStore = await cookies()
-  const supabase = createClient(cookieStore)
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth';
+import { LoadingState } from '@/components/shared/LoadingState';
 
-  const { data: todos } = await supabase.from('todos').select()
+export default function HomePage() {
+  const router = useRouter();
+  const { user, isLoading } = useAuth();
 
-  return (
-    <ul>
-      {todos?.map((todo) => (
-        <li key={todo.id}>{todo.name}</li>
-      ))}
-    </ul>
-  )
+  useEffect(() => {
+    if (!isLoading && user) {
+      if (user.role === 'owner') {
+        router.replace('/dashboard');
+      } else {
+        router.replace('/pos');
+      }
+    }
+  }, [user, isLoading, router]);
+
+  return <LoadingState />;
 }
+
