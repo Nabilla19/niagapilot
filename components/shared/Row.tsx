@@ -8,9 +8,9 @@ interface RowProps {
 
 export function Row({ label, value, strong }: RowProps) {
   return (
-    <div className="flex justify-between py-2 text-sm">
-      <span className={strong ? 'font-semibold' : 'text-muted'}>{label}</span>
-      <span className={`${strong ? 'font-semibold' : ''} tabular-nums text-right`}>
+    <div className="flex justify-between items-baseline gap-3 py-2.5 text-sm border-t border-line/60 first:border-t-0">
+      <span className={strong ? 'font-semibold text-ink' : 'text-muted'}>{label}</span>
+      <span className={`${strong ? 'font-semibold text-ink' : 'text-ink'} tabular-nums text-right`}>
         {value}
       </span>
     </div>

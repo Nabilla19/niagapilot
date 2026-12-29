@@ -1,14 +1,38 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 interface SectionProps {
   title?: string;
+  meta?: ReactNode;
   children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+  variant?: 'panel' | 'list';
 }
 
-export function Section({ title, children }: SectionProps) {
+export function Section({
+  title,
+  meta,
+  children,
+  className = '',
+  style,
+  variant = 'panel',
+}: SectionProps) {
+  const radius = variant === 'list' ? 'rounded-[12px]' : 'rounded-[20px]';
   return (
-    <section className="border-t border-line pt-6 mt-6 first:border-t-0 first:mt-0 first:pt-0">
-      {title && <h2 className="text-base font-semibold mb-4">{title}</h2>}
+    <section
+      style={style}
+      className={`bg-surface border border-line ${radius} p-4 lg:p-5 ${className}`}
+    >
+      {(title || meta) && (
+        <div className="flex items-baseline justify-between gap-3 mb-3">
+          {title && (
+            <h2 className="font-display text-[17px] font-bold tracking-tight text-ink">
+              {title}
+            </h2>
+          )}
+          {meta && <span className="text-[13px] text-muted">{meta}</span>}
+        </div>
+      )}
       {children}
     </section>
   );

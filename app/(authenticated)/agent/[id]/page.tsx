@@ -1,11 +1,13 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { getAgentRun, startAgentRun } from '@/lib/api';
+import Link from 'next/link';
+import { getAgentRun, getOrder, startAgentRun } from '@/lib/api';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Section } from '@/components/shared/Section';
+import { Row } from '@/components/shared/Row';
+import { Money } from '@/components/shared/Money';
 import { StatusText } from '@/components/shared/StatusText';
 import { PrimaryButton } from '@/components/shared/PrimaryButton';
 import { SecondaryButton } from '@/components/shared/SecondaryButton';
@@ -33,6 +35,12 @@ export default function AgentPage() {
     },
   });
 
+  const { data: generatedOrder } = useQuery({
+    queryKey: ['order', run?.poId],
+    queryFn: () => getOrder(run!.poId!),
+    enabled: !!run?.poId,
+  });
+
   const handleRerun = async () => {
     if (!run) return;
     try {
@@ -45,93 +53,239 @@ export default function AgentPage() {
 
   if (user?.role !== 'owner') {
     return (
-      <div>
+      <>
         <PageHeader title="Langkah agen" backHref="/approvals" />
         <ErrorState message="Halaman ini hanya untuk owner." />
-      </div>
+      </>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="max-w-[720px] mx-auto">
+      <>
         <PageHeader title="Langkah agen" backHref="/approvals" />
         <LoadingState />
-      </div>
+      </>
     );
   }
 
   if (error || !run) {
     return (
-      <div className="max-w-[720px] mx-auto">
+      <>
         <PageHeader title="Langkah agen" backHref="/approvals" />
         <ErrorState
           message={(error as any)?.message || 'Run agen tidak ditemukan'}
           onRetry={() => refetch()}
         />
-      </div>
+      </>
     );
   }
 
-  const isQuotaError = run.steps.some((s) =>
-    (s.errorMessage || '').includes('AI_QUOTA') || (s.errorMessage || '').includes('Kuota')
+  const isQuotaError = run.steps.some(
+    (s) =>
+      (s.errorMessage || '').includes('AI_QUOTA') ||
+      (s.errorMessage || '').includes('Kuota')
   );
 
+  const completedSteps = run.steps.filter((s) => s.status === 'SELESAI').length;
+
   return (
-    <div className="max-w-[720px] mx-auto">
-      <PageHeader title="Langkah agen" backHref="/approvals" meta={run.goal} />
-
-      <div className="space-y-4">
-        {run.steps.map((step, index) => (
-          <Section key={step.id}>
-            <div className="flex items-start gap-3">
-              <div className="text-sm text-muted tabular-nums w-6">{index + 1}.</div>
-              <div className="flex-1 space-y-1">
-                <div className="font-medium">{step.title}</div>
-                <div className="text-xs text-muted font-mono">{step.tool}</div>
-                <div className="text-sm text-muted">{step.inputSummary}</div>
-                <div className="text-sm">{step.outputSummary}</div>
-                <StatusText
-                  tone={
-                    step.status === 'SELESAI'
-                      ? 'ok'
-                      : step.status === 'GAGAL'
-                      ? 'danger'
-                      : 'pending'
-                  }
-                  label={step.status}
-                />
-                {step.errorMessage && (
-                  <div className="text-sm text-danger mt-1">{step.errorMessage}</div>
-                )}
-              </div>
+    <>
+      <PageHeader
+        title="Langkah agen"
+        subtitle="Jejak pemeriksaan stok, supplier, kurir, dan kas"
+        backHref="/approvals"
+        meta={run.goal}
+        aside={
+          <div className="lg:text-right">
+            <span className="text-xs text-cream/75 block">Progres eksekusi</span>
+            <div className="font-display text-2xl lg:text-3xl font-bold text-lime tabular-nums">
+              {completedSteps}/{run.steps.length} langkah
             </div>
+          </div>
+        }
+      />
+
+      <div className="px-4 py-5 lg:px-10 lg:py-6 max-w-[1280px] mx-auto">
+        <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr] lg:gap-6 items-stretch">
+          {/* Kolom kiri: Rangkaian langkah */}
+          <Section
+            title="Rangkaian langkah"
+            meta={`${completedSteps}/${run.steps.length} selesai`}
+            className="flex flex-col"
+          >
+            <ol className="space-y-4 flex-1">
+              {run.steps.map((step, index) => {
+                const isLast = index === run.steps.length - 1;
+                return (
+                  <li key={step.id} className="relative pl-10">
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-[11px] top-7 bottom-[-14px] w-0.5 bg-line"
+                      />
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-0 top-0.5 w-6 h-6 rounded-full text-xs font-bold grid place-items-center tabular-nums ${
+                        isLast && step.status === 'SELESAI'
+                          ? 'bg-lime text-ink'
+                          : 'bg-forest text-cream'
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-semibold text-sm text-ink">{step.title}</span>
+                      <StatusText
+                        tone={
+                          step.status === 'SELESAI'
+                            ? 'ok'
+                            : step.status === 'GAGAL'
+                            ? 'danger'
+                            : 'pending'
+                        }
+                        label={step.status}
+                      />
+                    </div>
+                    <div className="text-xs text-muted font-mono mt-0.5">{step.tool}</div>
+                    <div className="text-xs text-muted mt-1">{step.inputSummary}</div>
+                    <div className="text-sm text-ink mt-1">{step.outputSummary}</div>
+                    {step.errorMessage && (
+                      <div className="text-sm text-danger font-medium mt-1">
+                        {step.errorMessage}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
           </Section>
-        ))}
+
+          {/* Kolom kanan: Ringkasan eksekusi + Pratinjau Draf PO */}
+          <div className="flex flex-col gap-5 min-w-0">
+            <Section title="Ringkasan eksekusi">
+              <div className="space-y-3 text-sm">
+                <div>
+                  <span className="text-xs text-muted block">Tujuan</span>
+                  <span className="font-medium text-ink">{run.goal}</span>
+                </div>
+                <div className="flex items-center justify-between pt-2.5 border-t border-line/60">
+                  <span className="text-muted">Status</span>
+                  <StatusText
+                    tone={
+                      run.status === 'SELESAI'
+                        ? 'ok'
+                        : run.status === 'GAGAL'
+                        ? 'danger'
+                        : 'pending'
+                    }
+                    label={run.status}
+                  />
+                </div>
+              </div>
+            </Section>
+
+            {generatedOrder ? (
+              <Section
+                title="Draf pesanan dihasilkan"
+                meta={generatedOrder.code}
+                className="flex-1 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="bg-cream/60 rounded-[12px] p-3.5 mb-3">
+                    <div className="flex justify-between items-baseline gap-2">
+                      <span className="font-display font-bold text-base text-ink">
+                        {generatedOrder.branchName}
+                      </span>
+                      <span className="font-display font-bold text-lg text-forest tabular-nums">
+                        <Money value={generatedOrder.total} />
+                      </span>
+                    </div>
+                    <div className="text-xs text-muted mt-1">
+                      {generatedOrder.vendorName} · {generatedOrder.courierName} (est.{' '}
+                      {generatedOrder.etaDays} hari)
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-line/70 mb-3">
+                    {generatedOrder.items.map((item) => (
+                      <Row
+                        key={item.productId}
+                        label={`${item.name} × ${item.qty}`}
+                        value={<Money value={item.qty * item.unitPrice} />}
+                      />
+                    ))}
+                    <Row
+                      label="Ongkos kirim"
+                      value={<Money value={generatedOrder.shippingCost} />}
+                    />
+                    <Row
+                      label="Kas tersedia"
+                      value={<Money value={generatedOrder.cashAvailable} />}
+                    />
+                  </div>
+
+                  {generatedOrder.deferredItems.length > 0 && (
+                    <div className="text-xs text-muted bg-cream/50 rounded-[8px] px-3 py-2 mb-4">
+                      Ditunda: {generatedOrder.deferredItems.join(', ')}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2.5 pt-2">
+                  <PrimaryButton onClick={() => router.push(`/approvals/${generatedOrder.id}`)}>
+                    Tinjau & setujui pesanan
+                  </PrimaryButton>
+                  <SecondaryButton onClick={() => router.push('/dashboard')}>
+                    Kembali ke Dashboard
+                  </SecondaryButton>
+                </div>
+              </Section>
+            ) : (
+              <Section
+                title="Hasil & tindakan"
+                className="flex-1 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  {run.status === 'SELESAI' && !run.poId && (
+                    <div className="text-sm text-muted bg-cream/60 rounded-[12px] p-3.5">
+                      Semua stok cabang masih aman. Tidak ada draf pesanan yang perlu dibuat saat ini.
+                    </div>
+                  )}
+                  {run.status === 'GAGAL' && isQuotaError && (
+                    <div className="text-sm text-muted bg-cream/60 rounded-[12px] p-3.5">
+                      Kuota AI habis. Kasir dan stok tetap bisa dipakai seperti biasa.
+                    </div>
+                  )}
+                  {run.status === 'BERJALAN' && (
+                    <div className="text-sm text-muted bg-cream/60 rounded-[12px] p-3.5">
+                      Agen sedang memeriksa data penjualan, stok, supplier, dan kas...
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2.5 mt-4">
+                  {run.status === 'SELESAI' && run.poId && (
+                    <PrimaryButton onClick={() => router.push(`/approvals/${run.poId}`)}>
+                      Tinjau pesanan
+                    </PrimaryButton>
+                  )}
+                  {run.status === 'GAGAL' && (
+                    <PrimaryButton onClick={handleRerun}>Jalankan ulang</PrimaryButton>
+                  )}
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center justify-center w-full py-3 px-5 rounded-full border border-line bg-surface text-sm font-medium text-ink hover:bg-cream transition-colors"
+                  >
+                    Kembali ke Dashboard
+                  </Link>
+                </div>
+              </Section>
+            )}
+          </div>
+        </div>
       </div>
-
-      {run.status === 'SELESAI' && run.poId && (
-        <div className="mt-6">
-          <PrimaryButton onClick={() => router.push(`/approvals/${run.poId}`)}>
-            Tinjau pesanan
-          </PrimaryButton>
-        </div>
-      )}
-
-      {run.status === 'SELESAI' && !run.poId && (
-        <div className="mt-6 text-sm text-muted">Tidak ada yang perlu dipesan</div>
-      )}
-
-      {run.status === 'GAGAL' && (
-        <div className="mt-6 space-y-2">
-          {isQuotaError && (
-            <div className="text-sm text-muted">
-              Kuota AI habis. Kasir dan stok tetap bisa dipakai.
-            </div>
-          )}
-          <SecondaryButton onClick={handleRerun}>Jalankan ulang</SecondaryButton>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

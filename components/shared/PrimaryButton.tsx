@@ -4,10 +4,16 @@ interface PrimaryButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
 }
 
-export function PrimaryButton({ children, className = '', ...props }: PrimaryButtonProps) {
+export function PrimaryButton({
+  children,
+  className = '',
+  type = 'button',
+  ...props
+}: PrimaryButtonProps) {
   return (
     <button
-      className={`w-full px-4 py-3 bg-primary text-primary-ink font-medium rounded-md transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] ${className}`}
+      type={type}
+      className={`w-full font-display font-bold text-[15px] px-5 py-3.5 rounded-full bg-lime text-ink min-h-[44px] transition-[transform,box-shadow,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(15,61,46,0.16)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none ${className}`}
       {...props}
     >
       {children}

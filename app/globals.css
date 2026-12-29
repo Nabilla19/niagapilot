@@ -1,40 +1,156 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #ffffff;
-  --ink: #171a1f;
-  --muted: #656c76;
-  --line: #e6e8eb;
-  --primary: #17324d;
-  --primary-ink: #ffffff;
-  --pending: #8a5300;
+  --forest: #0f3d2e;
+  --cream: #f5f0e1;
+  --lime: #c8f250;
+  --ink: #10231c;
+  --muted: #5c6b63;
+  --surface: #fffdf5;
+  --line: #ddd5bd;
   --danger: #a12a1e;
-  --ok: #0f6b47;
+  --pending: #8a5300;
+  --ok: #0f3d2e;
+  --warn: #c98a1b;
+  --focus-ring: #7aa61c;
+  --ease: cubic-bezier(.22, 1, .36, 1);
 }
 
 @theme inline {
-  --color-bg: var(--bg);
+  --color-forest: var(--forest);
+  --color-cream: var(--cream);
+  --color-lime: var(--lime);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-surface: var(--surface);
   --color-line: var(--line);
-  --color-primary: var(--primary);
-  --color-primary-ink: var(--primary-ink);
-  --color-pending: var(--pending);
   --color-danger: var(--danger);
+  --color-pending: var(--pending);
   --color-ok: var(--ok);
-  --font-sans: var(--font-ibm-plex-sans);
-  --radius: 6px;
+  --color-warn: var(--warn);
+  --font-sans: var(--font-instrument-sans);
+  --font-display: var(--font-bricolage);
+  --radius: 16px;
 }
 
 body {
-  background: var(--bg);
+  background: var(--cream);
   color: var(--ink);
-  font-family: var(--font-ibm-plex-sans), system-ui, sans-serif;
+  font-family: var(--font-instrument-sans), system-ui, sans-serif;
+  overflow-x: hidden;
 }
 
-/* Angka tabular */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+}
+
 .tabular-nums {
   font-feature-settings: 'tnum' 1;
   font-variant-numeric: tabular-nums;
 }
 
+.np-logo rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: np-pop 0.55s var(--ease) both;
+  animation-delay: calc(var(--i) * 90ms + 0.15s);
+}
+
+.np-page-enter {
+  animation: np-page 0.32s var(--ease) both;
+}
+
+.np-anim {
+  animation: np-rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--d, 0) * 60ms);
+}
+
+.np-bar-fill {
+  animation: np-grow-x 0.65s var(--ease) 0.25s both;
+}
+
+.np-chart-bar {
+  animation: np-grow-y 0.65s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 0.25s);
+}
+
+.np-sheet {
+  animation: np-sheet 0.6s var(--ease) 0.2s both;
+}
+
+.np-wipe {
+  position: fixed;
+  inset: 0;
+  background: var(--forest);
+  z-index: 50;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+}
+
+.np-wipe.in {
+  clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+  transition: clip-path 0.6s var(--ease);
+}
+
+.np-wipe.done {
+  clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+@keyframes np-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+@keyframes np-page {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes np-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.4);
+  }
+}
+
+@keyframes np-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes np-grow-x {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes np-grow-y {
+  from {
+    height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

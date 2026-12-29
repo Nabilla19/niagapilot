@@ -4,8 +4,8 @@ interface EmptyStateProps {
 
 export function EmptyState({ message }: EmptyStateProps) {
   return (
-    <div className="flex items-center justify-center py-12">
-      <p className="text-sm text-muted text-center">{message}</p>
+    <div className="bg-surface border border-line rounded-[20px] py-12 px-6 text-center">
+      <p className="text-sm text-muted">{message}</p>
     </div>
   );
 }

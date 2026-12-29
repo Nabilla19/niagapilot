@@ -6,7 +6,7 @@ interface StickyActionsProps {
 
 export function StickyActions({ children }: StickyActionsProps) {
   return (
-    <div className="fixed bottom-20 left-0 right-0 bg-bg border-t border-line p-5 lg:sticky lg:bottom-0 lg:left-auto lg:right-auto lg:mt-6">
+    <div className="sticky bottom-3 z-10 mt-6 bg-surface/95 backdrop-blur-sm border border-line rounded-[20px] p-4 shadow-[0_8px_24px_rgba(16,35,28,0.08)] lg:static lg:bg-surface lg:backdrop-blur-none lg:shadow-none">
       {children}
     </div>
   );

@@ -42,14 +42,17 @@ Pembatasan asli dilakukan server. Frontend hanya menyesuaikan tampilan.
 
 ## Desain
 Bersih dan padat informasi, seperti aplikasi keuangan.
-- Font IBM Plex Sans (next/font), angka tabular.
-- Variabel CSS di globals.css: --bg #ffffff, --ink #171a1f, --muted #656c76,
-  --line #e6e8eb, --primary #17324d, --primary-ink #ffffff,
-  --pending #8a5300, --danger #a12a1e, --ok #0f6b47. Komponen tidak menulis kode warna.
-- Bagian dipisah garis 1px, bukan kartu berbayang. Radius 6px.
-- Dilarang: gradien, emoji, ikon hiasan, pill berwarna, bayangan, animasi berlebihan.
-- Status = titik kecil berwarna + teks (warna tidak boleh satu-satunya penanda).
-- Uang rata kanan. Maksimal satu tombol utama per layar. Area sentuh minimal 44px.
+- Font (next/font/google): Bricolage Grotesque untuk judul, angka besar, tombol utama;
+  Instrument Sans untuk sisanya. Angka tabular.
+- Variabel: --forest #0f3d2e, --cream #f5f0e1, --lime #c8f250, --ink #10231c,
+  --muted #5c6b63, --surface #fffdf5, --line #ddd5bd, --danger #a12a1e, --pending #8a5300,
+  --ease cubic-bezier(.22,1,.36,1). Komponen tidak menulis kode warna.
+- Latar --cream. Kepala halaman blok --forest, sudut bawah 28px.
+- --lime hanya untuk tombol utama, angka utama di blok hijau, dan aksen logo.
+  Tidak dipakai sebagai warna teks di latar terang.
+- Tombol utama pil. Kartu --surface radius 16-20px. Daftar/tabel padat radius 8px.
+- Animasi CSS saja, 200-700ms. Wajib menghormati prefers-reduced-motion.
+- Sidebar laptop 232px mulai 1024px.
 
 ## Responsif (wajib, HP dan laptop sama penting)
 - Rancang dari HP. Uji di 360, 768, 1280, 1440px.

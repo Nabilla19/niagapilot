@@ -55,24 +55,28 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 bg-ink/50 flex items-center justify-center p-5 z-50"
+      className="fixed inset-0 bg-ink/60 flex items-center justify-center p-5 z-50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dialog-title"
     >
       <div
         ref={dialogRef}
-        className="bg-bg rounded-md border border-line max-w-sm w-full p-6"
+        className="bg-surface rounded-[20px] border border-line max-w-sm w-full p-6 shadow-[0_20px_48px_rgba(16,35,28,0.2)]"
       >
-        <h2 id="dialog-title" className="text-lg font-semibold mb-3">
+        <h2 id="dialog-title" className="font-display text-lg font-bold mb-2 text-ink">
           {title}
         </h2>
-        <div className="text-sm text-muted mb-6">{message}</div>
+        <div className="text-sm text-muted mb-6 leading-relaxed">{message}</div>
         <div className="flex gap-3">
           <SecondaryButton onClick={onCancel}>{cancelLabel}</SecondaryButton>
           <PrimaryButton
             onClick={onConfirm}
-            className={tone === 'danger' ? 'bg-danger hover:opacity-90' : ''}
+            className={
+              tone === 'danger'
+                ? '!bg-danger !text-cream hover:opacity-95'
+                : ''
+            }
           >
             {confirmLabel}
           </PrimaryButton>
