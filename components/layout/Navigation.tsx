@@ -129,7 +129,7 @@ export function Navigation({ isCollapsed, onToggleCollapse }: NavigationProps) {
     router.replace('/login');
   };
 
-  const initial = user.name.trim().charAt(0).toUpperCase() || 'N';
+  const initial = user?.name ? user.name.trim().charAt(0).toUpperCase() : 'N';
   const roleLabel = user.role === 'owner' ? 'Pemilik' : 'Kasir';
 
   return (
@@ -176,27 +176,23 @@ export function Navigation({ isCollapsed, onToggleCollapse }: NavigationProps) {
       <div
         onClick={() => setDrawerOpen(false)}
         aria-hidden="true"
-        className={`lg:hidden fixed inset-0 bg-ink/60 z-30 transition-opacity duration-300 ${
-          drawerOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
-        }`}
+        className={`lg:hidden fixed inset-0 bg-ink/60 z-30 transition-opacity duration-300 ${drawerOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+          }`}
       />
 
       {/* Sidebar (desktop) & slide-in drawer (mobile) */}
       <nav
         aria-label="Menu utama"
-        className={`fixed top-0 bottom-0 left-0 z-40 bg-ink text-cream/80 flex flex-col gap-1 py-5 px-3.5 transition-[transform,width] duration-300 [transition-timing-function:var(--ease)] ${
-          drawerOpen
+        className={`fixed top-0 bottom-0 left-0 z-40 bg-ink text-cream/80 flex flex-col gap-1 py-5 px-3.5 transition-[transform,width] duration-300 [transition-timing-function:var(--ease)] ${drawerOpen
             ? 'translate-x-0 w-[min(290px,82vw)] rounded-r-[24px]'
             : '-translate-x-full w-[min(290px,82vw)] rounded-r-[24px]'
-        } lg:translate-x-0 lg:rounded-none ${
-          isCollapsed ? 'lg:w-[76px] lg:px-3' : 'lg:w-[232px] lg:px-3.5'
-        }`}
+          } lg:translate-x-0 lg:rounded-none ${isCollapsed ? 'lg:w-[76px] lg:px-3' : 'lg:w-[232px] lg:px-3.5'
+          }`}
       >
         {/* Brand */}
         <div
-          className={`flex items-center gap-2.5 text-cream font-display font-bold text-[22px] min-h-[34px] whitespace-nowrap overflow-hidden mb-5 ${
-            isCollapsed ? 'lg:justify-center lg:mx-0' : 'mx-2'
-          }`}
+          className={`flex items-center gap-2.5 text-cream font-display font-bold text-[22px] min-h-[34px] whitespace-nowrap overflow-hidden mb-5 ${isCollapsed ? 'lg:justify-center lg:mx-0' : 'mx-2'
+            }`}
         >
           <NiagaPilotLogo size={32} />
           <span className={isCollapsed ? 'lg:hidden' : ''}>NiagaPilot</span>
@@ -209,14 +205,12 @@ export function Navigation({ isCollapsed, onToggleCollapse }: NavigationProps) {
           aria-label={isCollapsed ? 'Lebarkan menu' : 'Ciutkan menu'}
           aria-expanded={!isCollapsed}
           title={isCollapsed ? 'Lebarkan menu' : 'Ciutkan menu'}
-          className={`hidden lg:flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] text-cream/60 hover:text-cream hover:bg-cream/10 min-h-[44px] transition-colors mb-1 ${
-            isCollapsed ? 'justify-center px-0' : ''
-          }`}
+          className={`hidden lg:flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] text-cream/60 hover:text-cream hover:bg-cream/10 min-h-[44px] transition-colors mb-1 ${isCollapsed ? 'justify-center px-0' : ''
+            }`}
         >
           <svg
-            className={`w-[22px] h-[22px] shrink-0 fill-none stroke-current [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round] transition-transform duration-300 ${
-              isCollapsed ? 'rotate-180' : ''
-            }`}
+            className={`w-[22px] h-[22px] shrink-0 fill-none stroke-current [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round] transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''
+              }`}
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
@@ -238,19 +232,17 @@ export function Navigation({ isCollapsed, onToggleCollapse }: NavigationProps) {
                 title={item.label}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex items-center gap-3.5 lg:gap-3 px-4 py-3 lg:py-2.5 rounded-full text-base lg:text-[15px] min-h-[48px] lg:min-h-[44px] whitespace-nowrap transition-colors duration-200 ${
-                  isActive
+                className={`flex items-center gap-3.5 lg:gap-3 px-4 py-3 lg:py-2.5 rounded-full text-base lg:text-[15px] min-h-[48px] lg:min-h-[44px] whitespace-nowrap transition-colors duration-200 ${isActive
                     ? 'bg-cream text-ink font-bold'
                     : 'text-cream/80 hover:text-cream hover:bg-cream/10 font-medium'
-                } ${isCollapsed ? 'lg:justify-center lg:px-0' : ''}`}
+                  } ${isCollapsed ? 'lg:justify-center lg:px-0' : ''}`}
               >
                 <NavIcon name={item.icon} />
                 <span className={isCollapsed ? 'lg:hidden' : ''}>{item.label}</span>
                 {item.icon === 'approvals' && pendingCount > 0 && (
                   <span
-                    className={`ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-lime text-ink font-bold text-xs leading-[22px] text-center tabular-nums ${
-                      isCollapsed ? 'lg:hidden' : ''
-                    }`}
+                    className={`ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-lime text-ink font-bold text-xs leading-[22px] text-center tabular-nums ${isCollapsed ? 'lg:hidden' : ''
+                      }`}
                   >
                     {pendingCount}
                   </span>
@@ -279,9 +271,8 @@ export function Navigation({ isCollapsed, onToggleCollapse }: NavigationProps) {
           onClick={handleLogout}
           title="Keluar"
           aria-label="Keluar"
-          className={`flex items-center gap-3.5 lg:gap-3 px-4 py-3 lg:py-2.5 rounded-full text-[15px] text-cream/75 hover:text-cream hover:bg-cream/10 min-h-[44px] whitespace-nowrap transition-colors lg:mt-auto ${
-            isCollapsed ? 'lg:justify-center lg:px-0' : ''
-          }`}
+          className={`flex items-center gap-3.5 lg:gap-3 px-4 py-3 lg:py-2.5 rounded-full text-[15px] text-cream/75 hover:text-cream hover:bg-cream/10 min-h-[44px] whitespace-nowrap transition-colors lg:mt-auto ${isCollapsed ? 'lg:justify-center lg:px-0' : ''
+            }`}
         >
           <svg
             className="w-[22px] h-[22px] shrink-0 fill-none stroke-current [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]"

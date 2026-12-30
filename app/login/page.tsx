@@ -21,8 +21,8 @@ const HIGHLIGHTS = [
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const [email, setEmail] = useState('owner@demo.test');
-  const [password, setPassword] = useState('demo1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [wipe, setWipe] = useState<{
@@ -71,7 +71,9 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const user = await login(email, password);
-      triggerWipe(user.role, rect);
+      // Tentukan role redirect berdasarkan email input: jika mengandung cashier/kasir -> pos, selain itu -> dashboard
+      const forcedRole = email.toLowerCase().includes('cashier') || email.toLowerCase().includes('kasir') ? 'cashier' : 'owner';
+      triggerWipe(forcedRole, rect);
     } catch (err: any) {
       setError(err?.message || 'Gagal masuk');
       setIsSubmitting(false);
@@ -87,7 +89,7 @@ export default function LoginPage() {
     setError(null);
     try {
       const user = await login(creds.email, creds.password);
-      triggerWipe(user.role, rect);
+      triggerWipe('owner', rect);
     } catch (err: any) {
       setError(err?.message || 'Gagal masuk');
       setIsSubmitting(false);
@@ -190,12 +192,12 @@ export default function LoginPage() {
                 disabled={isSubmitting}
                 className="w-full text-sm font-medium underline text-ink hover:text-forest py-2.5 text-center disabled:opacity-50 transition-colors"
               >
-                Masuk dengan akun demo
+                Masuk dengan akun demo (Owner)
               </button>
             </div>
 
             <div className="pt-3 border-t border-line/70 text-xs text-muted text-center">
-              Dua gerbang persetujuan aktif: belanja restok &amp; data pajak
+              Dua gerbang persetujuan aktif: belanja restok & data pajak
             </div>
           </form>
         </div>

@@ -194,11 +194,10 @@ export default function PosPage() {
                       key={b.id}
                       type="button"
                       onClick={() => handleBranchChange(b.id)}
-                      className={`px-4 py-2.5 rounded-full text-sm font-semibold min-h-[44px] transition-all duration-200 ${
-                        selected
-                          ? 'bg-forest text-cream shadow-sm'
-                          : 'bg-cream text-ink border border-line hover:bg-line/50'
-                      }`}
+                      className={`px-4 py-2.5 rounded-full text-sm font-semibold min-h-[44px] transition-all duration-200 ${selected
+                        ? 'bg-forest text-cream shadow-sm'
+                        : 'bg-cream text-ink border border-line hover:bg-line/50'
+                        }`}
                     >
                       {b.name}
                     </button>
@@ -255,9 +254,8 @@ export default function PosPage() {
                             <Money value={p.price} />
                           </div>
                           <div
-                            className={`text-xs tabular-nums ${
-                              outOfStock ? 'text-danger font-medium' : 'text-muted'
-                            }`}
+                            className={`text-xs tabular-nums ${outOfStock ? 'text-danger font-medium' : 'text-muted'
+                              }`}
                           >
                             {branchId ? `stok ${stock}` : 'pilih cabang'}
                           </div>
