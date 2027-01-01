@@ -18,7 +18,7 @@ export async function GET() {
 
         const { data: branches, error } = await supabase
             .from('branches')
-            .select('id, nama')
+            .select('id, name:nama')
 
         if (error) throw error
 

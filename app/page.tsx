@@ -10,15 +10,15 @@ export default function HomePage() {
   const { user, isLoading } = useAuth();
 
   useEffect(() => {
-    if (!isLoading && user) {
-      if (user.role === 'owner') {
-        router.replace('/dashboard');
-      } else {
-        router.replace('/pos');
-      }
+    if (isLoading) return;
+    if (!user) {
+      router.replace('/login');
+    } else if (user.role === 'owner') {
+      router.replace('/dashboard');
+    } else {
+      router.replace('/pos');
     }
   }, [user, isLoading, router]);
 
   return <LoadingState />;
 }
-

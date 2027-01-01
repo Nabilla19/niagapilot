@@ -1,5 +1,7 @@
 'use client';
 
+import { StockActions } from '@/components/StockActions';
+
 import { useState, useMemo, useEffect, type CSSProperties } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -151,6 +153,7 @@ export default function InventoryPage() {
         }
       />
 
+      <StockActions />
       <div className="px-4 py-5 lg:px-10 lg:py-6 max-w-[1280px] mx-auto grid gap-5 lg:gap-6">
         {/* Cabang & Filter */}
         <Section title="Cabang & filter">

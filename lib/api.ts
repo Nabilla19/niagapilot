@@ -4,6 +4,7 @@ import type {
   Product,
   InventoryItem,
   PurchaseOrder,
+  POItem,
   AgentRun,
   TaxSummary,
   DashboardSummary,
@@ -72,7 +73,7 @@ export async function getDashboard(): Promise<DashboardSummary> {
 
 export async function getInventory(branchId: string): Promise<InventoryItem[]> {
   const res = await fetch(`/api/inventory?branch_id=${branchId}`);
-  const { data } = await handleResponse<{ data: any[] }>(res);
+  const data = await handleResponse<any[]>(res);
 
   return data.map(item => ({
     productId: item.products.id,
@@ -81,7 +82,7 @@ export async function getInventory(branchId: string): Promise<InventoryItem[]> {
     stock: item.stok,
     reorderPoint: item.reorder_point,
     avgDailySales: 0, // Calculated by backend tool usually
-    status: item.stok <= item.reorder_point ? 'KRITIS' : 'AMAN'
+    status: item.stok <= item.reorder_point / 2 ? 'KRITIS' : item.stok <= item.reorder_point ? 'MENIPIS' : 'AMAN'
   }));
 }
 
@@ -98,8 +99,7 @@ export async function createSale(branchId: string, items: CartItem[]): Promise<v
       branch_id: branchId,
       items: items.map(i => ({
         product_id: i.productId,
-        qty: i.qty,
-        harga: 0 // Frontend should ideally provide this or Backend lookup
+        qty: i.qty
       }))
     }),
   });
@@ -170,6 +170,11 @@ export async function getShippingOrders(): Promise<PurchaseOrder[]> {
   return handleResponse(res);
 }
 
+export async function getReceivedOrders(): Promise<PurchaseOrder[]> {
+  const res = await fetch('/api/purchase-orders?status=DITERIMA');
+  return handleResponse(res);
+}
+
 export async function receiveOrder(id: string): Promise<void> {
   const res = await fetch(`/api/purchase-orders/${id}/receive`, {
     method: 'POST',
@@ -186,7 +191,7 @@ export async function getTaxSummary(period: string): Promise<TaxSummary> {
   return handleResponse(res);
 }
 
-export async function approveTax(period: string): Promise<void> {
+export async function approveTax(period: string, _version?: number): Promise<void> {
   const res = await fetch(`/api/tax/${period}`, {
     method: 'POST',
     body: JSON.stringify({ status: 'FINAL' })
@@ -200,4 +205,19 @@ export async function requestTaxCorrection(period: string, notes: string): Promi
     body: JSON.stringify({ status: 'DRAFT', notes })
   });
   return handleResponse(res);
+}
+
+export async function getOrder(id: string): Promise<PurchaseOrder> {
+  return handleResponse(await fetch(`/api/approvals/${id}`));
+}
+
+async function decide(id: string, body: object): Promise<void> {
+  return handleResponse(await fetch(`/api/approvals/${id}`, { method: 'POST', body: JSON.stringify(body) }));
+}
+
+export const approveOrder = (id: string, version: number) => decide(id, { version, approve: true });
+export const rejectOrder = (id: string, version: number, reason: string) => decide(id, { version, approve: false, reason });
+
+export async function updateOrderQty(_id: string, _version: number, _items: POItem[]): Promise<void> {
+  throw new ApiError('INVALID', 'Ubah jumlah belum tersedia');
 }

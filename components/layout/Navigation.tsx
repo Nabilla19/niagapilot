@@ -20,6 +20,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Kasir', href: '/pos', roles: ['owner', 'cashier'], icon: 'pos' },
   { label: 'Stok', href: '/inventory', roles: ['owner', 'cashier'], icon: 'inventory' },
   { label: 'Persetujuan', href: '/approvals', roles: ['owner'], icon: 'approvals' },
+  { label: 'Keuangan', href: '/finance', roles: ['owner'], icon: 'tax' },
   { label: 'Pajak', href: '/tax', roles: ['owner'], icon: 'tax' },
 ];
 

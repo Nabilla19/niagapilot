@@ -1,34 +1,18 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/utils/supabase/server'
 import { cookies } from 'next/headers'
+import { createClient } from '@/utils/supabase/server'
 
-// GET /api/auth/me - Cek session user dari cookie public.users
 export async function GET() {
-    try {
-        const cookieStore = await cookies()
-        const userId = cookieStore.get('niagapilot_user_id')?.value
-        const userRole = cookieStore.get('niagapilot_role')?.value || 'owner'
-        const userEmail = cookieStore.get('niagapilot_email')?.value || 'owner@demo.test'
-
-        if (!userId) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
-        const supabase = createClient(cookieStore)
-        const { data: profile } = await supabase
-            .from('users')
-            .select('business_id, role, email')
-            .eq('id', userId)
-            .single()
-
-        return NextResponse.json({
-            id: userId,
-            email: profile?.email || userEmail,
-            name: profile?.role === 'owner' ? 'Budi Owner' : 'Siti Kasir',
-            role: profile?.role || userRole,
-            business_id: profile?.business_id
-        })
-    } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: 500 })
-    }
+    const supabase = createClient(await cookies())
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const { data: profile } = await supabase
+        .from('users').select('business_id, role').eq('id', user.id).single()
+    if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({
+        id: user.id,
+        email: user.email,
+        name: user.user_metadata?.full_name ?? user.email,
+        ...profile,
+    })
 }

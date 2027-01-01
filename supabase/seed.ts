@@ -160,30 +160,25 @@ async function seed() {
     // 9. Buat Akun Demo (Owner & Cashier) di auth.users & public.users
     console.log('Membuat akun demo...')
 
-    // Owner Demo
-    const ownerId = '11111111-1111-1111-1111-111111111111'
-    const cashierId = '22222222-2222-2222-2222-222222222222'
-
-    // Masukkan ke auth.users (pakai service role bypass)
-    await supabase.auth.admin.createUser({
-        email: 'owner@niagapilot.ai',
-        password: 'demo12345',
-        email_confirm: true,
-        user_metadata: { full_name: 'Budi Owner' }
-    }).catch(() => console.log('Owner auth user mungkin sudah ada'))
-
-    await supabase.auth.admin.createUser({
-        email: 'cashier@niagapilot.ai',
-        password: 'demo12345',
-        email_confirm: true,
-        user_metadata: { full_name: 'Siti Kasir' }
-    }).catch(() => console.log('Cashier auth user mungkin sudah ada'))
-
-    // Upsert ke public.users
-    await supabase.from('users').upsert([
-        { id: ownerId, business_id: businessId, role: 'owner' },
-        { id: cashierId, business_id: businessId, role: 'cashier' }
-    ], { onConflict: 'id' })
+    const accounts = [
+        { email: 'owner@niagapilot.ai', name: 'Budi Owner', role: 'owner' },
+        { email: 'cashier@niagapilot.ai', name: 'Siti Kasir', role: 'cashier' },
+    ]
+    const { data: list } = await supabase.auth.admin.listUsers()
+    for (const acc of accounts) {
+        let id = list?.users.find(u => u.email === acc.email)?.id
+        if (!id) {
+            const { data, error } = await supabase.auth.admin.createUser({
+                email: acc.email, password: 'demo12345', email_confirm: true,
+                user_metadata: { full_name: acc.name },
+            })
+            if (error) throw error
+            id = data.user.id
+        }
+        const { error } = await supabase.from('users')
+            .upsert({ id, business_id: businessId, role: acc.role, email: acc.email })
+        if (error) throw error
+    }
 
     console.log('Seed data 30 hari transaksi & Akun Demo SELESAI!')
 }
