@@ -19,7 +19,7 @@ export async function GET(request: Request) {
         let query = supabase.from('inventory').select(`
       stok,
       reorder_point,
-      products (nama, sku)
+      products (id, nama, sku)
     `)
 
         if (branch_id) {

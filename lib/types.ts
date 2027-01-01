@@ -85,6 +85,7 @@ export interface CourierOption {
 }
 
 export interface PurchaseOrder {
+  vendorPhone?: string;
   id: string;
   code: string;
   version: number;

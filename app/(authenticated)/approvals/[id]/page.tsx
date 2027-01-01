@@ -1,5 +1,7 @@
 'use client';
 
+import { SendOrder } from '@/components/SendOrder';
+
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
@@ -319,6 +321,7 @@ export default function ApprovalDetailPage() {
 
           {/* Kolom kanan: Kas & Aksi + Perbandingan Supplier + Perbandingan Kurir */}
           <div className="flex flex-col gap-5 min-w-0">
+            {order.status === 'DISETUJUI' && <SendOrder order={order} />}
             <Section title="Ringkasan kas & keputusan">
               <div className="mb-4">
                 <Row label="Kas tersedia" value={<Money value={order.cashAvailable} />} />
@@ -381,76 +384,6 @@ export default function ApprovalDetailPage() {
               )}
             </Section>
 
-            <Section title="Perbandingan supplier">
-              <div className="space-y-2">
-                {order.supplierOptions.map((supplier, index) => (
-                  <div
-                    key={index}
-                    className={`p-3 border rounded-[12px] ${
-                      supplier.selected
-                        ? 'border-forest bg-lime/15'
-                        : 'border-line bg-surface'
-                    }`}
-                  >
-                    <div className="flex justify-between items-start gap-3">
-                      <div>
-                        <div className={`text-sm ${supplier.selected ? 'font-bold text-ink' : 'text-ink'}`}>
-                          {supplier.vendorName}
-                          {supplier.selected && ' (dipilih)'}
-                        </div>
-                        {supplier.rejectReason && (
-                          <div className="text-xs text-muted mt-0.5">{supplier.rejectReason}</div>
-                        )}
-                      </div>
-                      <div className="text-right shrink-0">
-                        <div className="text-xs text-muted">{supplier.etaDays} hari</div>
-                        <div className={`text-sm tabular-nums ${supplier.selected ? 'font-bold' : ''}`}>
-                          <Money value={supplier.total} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {isEditMode && (
-                  <div className="text-xs text-muted italic">
-                    Perlu dihitung ulang setelah perubahan jumlah
-                  </div>
-                )}
-              </div>
-            </Section>
-
-            <Section title="Perbandingan kurir" className="flex-1">
-              <div className="space-y-2">
-                {order.courierOptions.map((courier, index) => (
-                  <div
-                    key={index}
-                    className={`p-3 border rounded-[12px] ${
-                      courier.selected
-                        ? 'border-forest bg-lime/15'
-                        : 'border-line bg-surface'
-                    }`}
-                  >
-                    <div className="flex justify-between items-start gap-3">
-                      <div>
-                        <div className={`text-sm ${courier.selected ? 'font-bold text-ink' : 'text-ink'}`}>
-                          {courier.courierName}
-                          {courier.selected && ' (dipilih)'}
-                        </div>
-                        {courier.rejectReason && (
-                          <div className="text-xs text-muted mt-0.5">{courier.rejectReason}</div>
-                        )}
-                      </div>
-                      <div className="text-right shrink-0">
-                        <div className="text-xs text-muted">{courier.etaDays} hari</div>
-                        <div className={`text-sm tabular-nums ${courier.selected ? 'font-bold' : ''}`}>
-                          <Money value={courier.cost} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Section>
           </div>
         </div>
       </div>

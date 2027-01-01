@@ -90,9 +90,12 @@ export default function DashboardPage() {
 
   const latestPo = pendingOrders?.[0];
   const { data: latestAgentRun } = useQuery({
-    queryKey: ['agent-run', latestPo?.agentRunId],
-    queryFn: () => getAgentRun(latestPo!.agentRunId),
-    enabled: !!latestPo?.agentRunId,
+    queryKey: ['agent-run-latest'],
+    queryFn: async () => {
+      const { id } = await (await fetch('/api/agent/runs')).json();
+      return id ? getAgentRun(id) : null;
+    },
+    refetchOnMount: 'always',
   });
 
   const agentMutation = useMutation({
@@ -416,12 +419,9 @@ export default function DashboardPage() {
                 <h2 className="font-display text-[17px] font-bold">
                   Kerja agen terakhir
                 </h2>
-                {latestPo && (
-                  <Link
-                    href={`/agent/${latestPo.agentRunId}`}
-                    className="text-[13px] text-forest font-medium hover:underline"
-                  >
-                    {latestPo.code}
+                {latestAgentRun && (
+                  <Link href={`/agent/${latestAgentRun.id}`} className="text-[13px] text-forest font-medium hover:underline">
+                    Lihat detail
                   </Link>
                 )}
               </div>

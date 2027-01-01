@@ -1,66 +1,35 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/utils/supabase/server'
 import { cookies } from 'next/headers'
+import { createClient } from '@/utils/supabase/server'
+import { runAgent } from '@/lib/agent/run'
 
-// POST /api/agent/runs - Mulai agen dengan tujuan
+export async function GET() {
+    const db = createClient(await cookies())
+    const { data } = await db.from('agent_runs').select('id').order('created_at', { ascending: false }).limit(1).maybeSingle()
+    return NextResponse.json({ id: data?.id ?? null })
+}
+
 export async function POST(request: Request) {
+    const { goal } = await request.json()
+    const db = createClient(await cookies())
+    const { data: { user } } = await db.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const { data: me } = await db.from('users').select('business_id, role').eq('id', user.id).single()
+    if (me?.role !== 'owner') return NextResponse.json({ error: 'Hanya owner' }, { status: 403 })
+
+    const { data: run, error } = await db.from('agent_runs')
+        .insert({ business_id: me.business_id, tujuan: String(goal).slice(0, 500) }).select().single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    let status = 'SELESAI'
     try {
-        const body = await request.json()
-        const { goal } = body
-
-        const cookieStore = await cookies()
-        const supabase = createClient(cookieStore)
-
-        const { data: { user }, error: authError } = await supabase.auth.getUser()
-        if (authError || !user) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
-        const { data: profile } = await supabase
-            .from('users')
-            .select('business_id')
-            .eq('id', user.id)
-            .single()
-
-        if (!profile) return NextResponse.json({ error: 'Business not found' }, { status: 404 })
-
-        // Simpan run ke tabel agent_runs
-        const { data: run, error } = await supabase
-            .from('agent_runs')
-            .insert({
-                business_id: profile.business_id,
-                tujuan: goal,
-                status: 'BERJALAN'
-            })
-            .select()
-            .single()
-
-        if (error) throw error
-
-        return NextResponse.json({
-            id: run.id,
-            goal: run.tujuan,
-            status: run.status,
-            steps: [
-                {
-                    id: 'step-1',
-                    tool: 'get_stock_levels',
-                    title: 'Memeriksa tingkat stok cabang',
-                    inputSummary: 'Cabang aktif',
-                    outputSummary: 'Stok diperiksa',
-                    status: 'SELESAI'
-                },
-                {
-                    id: 'step-2',
-                    tool: 'check_cash_budget',
-                    title: 'Memeriksa ketersediaan kas & pajak',
-                    inputSummary: 'Tanggal hari ini',
-                    outputSummary: 'Kas cukup',
-                    status: 'BERJALAN'
-                }
-            ]
-        })
-    } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: 500 })
+        await runAgent(db, run.id, run.tujuan)
+    } catch (e) {
+        console.error(e)
+        status = 'GAGAL'
+        // Simpan penyebabnya supaya tampil di halaman agen
+        await db.from('agent_steps').insert({ run_id: run.id, urutan: 99, tool: 'gemini', output: { error: String((e as Error).message).slice(0, 400) } })
     }
+    await db.from('agent_runs').update({ status }).eq('id', run.id)
+    return NextResponse.json({ id: run.id, goal: run.tujuan, status, steps: [] })
 }

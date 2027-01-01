@@ -15,6 +15,13 @@ import { LoadingState } from '@/components/shared/LoadingState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { useAuth } from '@/lib/auth';
 
+const ICONS: Record<string, string> = {
+  get_low_stock: '📦',
+  get_vendor_options: '🚚',
+  check_cash_budget: '💰',
+  create_purchase_order_draft: '📝',
+};
+
 export default function AgentPage() {
   const params = useParams();
   const router = useRouter();
@@ -107,7 +114,7 @@ export default function AgentPage() {
       />
 
       <div className="px-4 py-5 lg:px-10 lg:py-6 max-w-[1280px] mx-auto">
-        <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr] lg:gap-6 items-stretch">
+        <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr] lg:gap-6 items-start">
           {/* Kolom kiri: Rangkaian langkah */}
           <Section
             title="Rangkaian langkah"
@@ -127,35 +134,30 @@ export default function AgentPage() {
                     )}
                     <span
                       aria-hidden="true"
-                      className={`absolute left-0 top-0.5 w-6 h-6 rounded-full text-xs font-bold grid place-items-center tabular-nums ${
-                        isLast && step.status === 'SELESAI'
+                      className={`absolute left-0 top-0.5 w-6 h-6 rounded-full text-xs font-bold grid place-items-center tabular-nums ${isLast && step.status === 'SELESAI'
                           ? 'bg-lime text-ink'
                           : 'bg-forest text-cream'
-                      }`}
+                        }`}
                     >
                       {index + 1}
                     </span>
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-semibold text-sm text-ink">{step.title}</span>
-                      <StatusText
-                        tone={
-                          step.status === 'SELESAI'
-                            ? 'ok'
-                            : step.status === 'GAGAL'
-                            ? 'danger'
-                            : 'pending'
-                        }
-                        label={step.status}
-                      />
-                    </div>
-                    <div className="text-xs text-muted font-mono mt-0.5">{step.tool}</div>
-                    <div className="text-xs text-muted mt-1">{step.inputSummary}</div>
-                    <div className="text-sm text-ink mt-1">{step.outputSummary}</div>
-                    {step.errorMessage && (
-                      <div className="text-sm text-danger font-medium mt-1">
-                        {step.errorMessage}
+                    <div className="rounded-[14px] border border-line bg-cream/40 p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-sm text-ink">
+                          {ICONS[step.tool] ?? '⚙️'} {step.title}
+                        </span>
+                        <StatusText
+                          tone={step.status === 'SELESAI' ? 'ok' : step.status === 'GAGAL' ? 'danger' : 'pending'}
+                          label={step.status === 'SELESAI' ? 'Selesai' : step.status === 'GAGAL' ? 'Gagal' : 'Proses'}
+                        />
                       </div>
-                    )}
+                      <p className="text-xs text-muted mt-1">{step.inputSummary}</p>
+                      <p className="text-base font-medium text-ink mt-2 break-words">{step.outputSummary}</p>
+                      {step.errorMessage && (
+                        <p className="text-sm text-danger mt-1 break-words">{step.errorMessage}</p>
+                      )}
+                      <span className="inline-block mt-2 text-[11px] font-mono text-muted">tool: {step.tool}</span>
+                    </div>
                   </li>
                 );
               })}
@@ -177,8 +179,8 @@ export default function AgentPage() {
                       run.status === 'SELESAI'
                         ? 'ok'
                         : run.status === 'GAGAL'
-                        ? 'danger'
-                        : 'pending'
+                          ? 'danger'
+                          : 'pending'
                     }
                     label={run.status}
                   />
@@ -250,7 +252,12 @@ export default function AgentPage() {
                 <div className="space-y-3">
                   {run.status === 'SELESAI' && !run.poId && (
                     <div className="text-sm text-muted bg-cream/60 rounded-[12px] p-3.5">
-                      Semua stok cabang masih aman. Tidak ada draf pesanan yang perlu dibuat saat ini.
+                      ✅ Agen selesai. Tidak ada draf pesanan baru. Lihat hasil tiap langkah untuk alasannya.
+                    </div>
+                  )}
+                  {run.status === 'GAGAL' && !isQuotaError && (
+                    <div className="text-sm text-danger bg-cream/60 rounded-[12px] p-3.5">
+                      Agen gagal dijalankan. Coba jalankan ulang.
                     </div>
                   )}
                   {run.status === 'GAGAL' && isQuotaError && (

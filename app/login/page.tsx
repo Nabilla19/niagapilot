@@ -81,7 +81,7 @@ export default function LoginPage() {
   };
 
   const demoLogin = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    const creds = { email: 'owner@demo.test', password: 'demo1234' };
+    const creds = { email: 'owner@niagapilot.ai', password: 'demo12345' };
     const rect = e.currentTarget.getBoundingClientRect();
     setEmail(creds.email);
     setPassword(creds.password);

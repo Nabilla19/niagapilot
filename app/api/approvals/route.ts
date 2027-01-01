@@ -1,29 +1,11 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/utils/supabase/server'
 import { cookies } from 'next/headers'
+import { createClient } from '@/utils/supabase/server'
+import { getOrders } from '@/lib/agent/po'
 
-// GET /api/approvals - Daftar purchase order yang menunggu persetujuan (Gerbang 1)
 export async function GET() {
-    try {
-        const cookieStore = await cookies()
-        const supabase = createClient(cookieStore)
-
-        const { data: { user } } = await supabase.auth.getUser()
-        const customUserId = cookieStore.get('niagapilot_user_id')?.value
-
-        if (!user && !customUserId) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
-        const { data: pos, error } = await supabase
-            .from('purchase_orders')
-            .select('id, status, total, created_at')
-            .eq('status', 'MENUNGGU_PERSETUJUAN')
-
-        if (error) throw error
-
-        return NextResponse.json({ data: pos })
-    } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: 500 })
-    }
+    const db = createClient(await cookies())
+    const { data: { user } } = await db.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ data: await getOrders(db, { status: 'MENUNGGU_PERSETUJUAN' }) })
 }

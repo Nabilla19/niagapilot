@@ -303,9 +303,18 @@ export default function PosPage() {
                           >
                             -
                           </button>
-                          <span className="w-7 text-center font-semibold tabular-nums">
-                            {c.qty}
-                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            value={c.qty}
+                            onFocus={(e) => e.target.select()}
+                            onChange={(e) => {
+                              const n = Math.floor(Number(e.target.value));
+                              if (n >= 1) updateQty(c.productId, n);
+                            }}
+                            aria-label={`Jumlah ${p?.name ?? 'produk'}`}
+                            className="w-16 h-9 border border-line rounded-lg bg-surface text-center font-semibold tabular-nums"
+                          />
                           <button
                             type="button"
                             onClick={() => updateQty(c.productId, c.qty + 1)}
@@ -336,60 +345,6 @@ export default function PosPage() {
               </PrimaryButton>
             </Section>
 
-            <Section title="Impor CSV transaksi" className="flex-1 flex flex-col np-anim">
-              <p className="text-xs text-muted mb-3 leading-relaxed">
-                Unggah berkas CSV penjualan harian untuk memperbarui stok cabang secara massal.
-              </p>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                <input
-                  type="file"
-                  accept=".csv"
-                  aria-label="Pilih berkas CSV penjualan"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) {
-                      setImportFile(f);
-                      previewMutation.mutate(f);
-                    }
-                  }}
-                  className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border file:border-line file:bg-cream file:text-ink file:text-xs file:font-semibold hover:file:bg-line/50 cursor-pointer"
-                />
-                <a
-                  href="data:text/csv;charset=utf-8,waktu,cabang,sku,qty,harga%0A2026-12-28 14:30:00,Cabang A,BRS-5KG,2,75000"
-                  download="contoh.csv"
-                  className="text-xs text-forest font-semibold underline shrink-0"
-                >
-                  Unduh contoh CSV
-                </a>
-              </div>
-              {importFile && (
-                <p className="text-xs text-muted mb-2">Berkas: {importFile.name}</p>
-              )}
-              {importRows && (
-                <div className="space-y-3 mt-2">
-                  <div className="border border-line rounded-[8px] divide-y divide-line/70 max-h-40 overflow-y-auto">
-                    {importRows.map((r: any) => (
-                      <div key={r.line} className="text-xs px-3 py-2 flex justify-between gap-2">
-                        <span>
-                          Baris {r.line}: {r.sku} × {r.qty}
-                        </span>
-                        <span className={r.error ? 'text-danger font-medium' : 'text-ok font-medium'}>
-                          {r.error ? r.error : 'OK'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <PrimaryButton
-                    onClick={() => importMutation.mutate(validImportRows)}
-                    disabled={validImportRows.length === 0 || importMutation.isPending}
-                  >
-                    {importMutation.isPending
-                      ? 'Mengimpor...'
-                      : `Impor ${validImportRows.length} baris`}
-                  </PrimaryButton>
-                </div>
-              )}
-            </Section>
           </div>
         </div>
       </div>

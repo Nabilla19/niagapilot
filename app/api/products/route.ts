@@ -9,9 +9,8 @@ export async function GET() {
         const supabase = createClient(cookieStore)
 
         const { data: { user } } = await supabase.auth.getUser()
-        const customUserId = cookieStore.get('niagapilot_user_id')?.value
 
-        if (!user && !customUserId) {
+        if (!user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 

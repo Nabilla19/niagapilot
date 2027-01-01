@@ -9,13 +9,12 @@ export async function GET() {
         const supabase = createClient(cookieStore)
 
         const { data: { user } } = await supabase.auth.getUser()
-        const customUserId = cookieStore.get('niagapilot_user_id')?.value
 
-        if (!user && !customUserId) {
+        if (!user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const userId = user?.id || customUserId
+        const userId = user.id
 
         // 1. Ambil detail business
         const { data: profile } = await supabase
